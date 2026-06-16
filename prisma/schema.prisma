@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String   @default("Administrator")
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Slide {
+  id         Int      @id @default(autoincrement())
+  title      String
+  subtitle   String   @default("")
+  imageUrl   String
+  ctaText    String   @default("Shop Now")
+  ctaLink    String   @default("/products")
+  align      String   @default("left") // left | center | right
+  order      Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String
+  slug      String    @unique
+  imageUrl  String    @default("")
+  order     Int       @default(0)
+  products  Product[]
+  createdAt DateTime  @default(now())
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String    @default("")
+  price       Float     @default(0)
+  compareAt   Float?    // optional "was" price for showing discounts
+  imageUrl    String    @default("")
+  gallery     String    @default("[]") // JSON array of extra image URLs
+  stock       Int       @default(0)
+  material    String    @default("")
+  dimensions  String    @default("")
+  featured    Boolean   @default(false)
+  active      Boolean   @default(true)
+  order       Int       @default(0)
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Setting {
+  id              Int    @id @default(1)
+  siteName        String @default("Maison Furniture")
+  tagline         String @default("Timeless pieces for modern living")
+  logoText        String @default("MAISON")
+  primaryColor    String @default("#97744f")
+  heroEnabled     Boolean @default(true)
+  featuredTitle   String @default("Featured Collection")
+  featuredSubtitle String @default("Hand-picked pieces our customers love")
+  announceText    String @default("Free shipping on orders over $500")
+  announceEnabled Boolean @default(true)
+  email           String @default("hello@maison.furniture")
+  phone           String @default("+1 (555) 123-4567")
+  address         String @default("123 Design Street, New York, NY")
+  instagram       String @default("")
+  facebook        String @default("")
+  footerText      String @default("Crafted with care since 1998.")
+  updatedAt       DateTime @updatedAt
+}
